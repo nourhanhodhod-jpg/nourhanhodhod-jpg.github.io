@@ -85,6 +85,10 @@ ${c.examples.map((x, i) => `<section class="card step"><h3>✏️ مثال ${i +
       : `<p>راجعي الشرح والأمثلة وجرّبي الاختبار تاني.</p><button class="btn" data-a="retry" data-id="${sid}">إعادة الاختبار 🔄</button>`}</div>`;
   }
 
+  /* إرسال بيانات الإجابات لجوجل فورم (نفس send القديمة) */
+  const rep = (ev, d) => { try { if (typeof window.send === 'function') window.send(ev, d || ''); } catch (e) {} };
+  const stitle = id => { try { const s = SECTIONS.find(x => id.startsWith(x.id + 'k')); return s ? s.skills[+id.split('k')[1] - 1] : id; } catch (e) { return id; } };
+
   function pick(b) {
     const card = b.closest('.fq'), i = +b.dataset.i;
     if (card.dataset.done) return;
@@ -93,6 +97,7 @@ ${c.examples.map((x, i) => `<section class="card step"><h3>✏️ مثال ${i +
     if (card.dataset.p !== '1') return;
     const q = card.dataset.q, right = i === +card.dataset.c, first = right && !FC[q];
     FQ[q] = i; sv('fq', FQ);
+    rep('أجابت على ' + q, (right ? 'صح' : 'غلط') + ' | ' + stitle(card.dataset.s) + ' | عملات: ' + (coins + (first ? 5 : 0)));
     if (first) { FC[q] = 1; sv('fc', FC); coins += 5; LS.s('coins', coins); upd(); celebrate(); }
     else if (!right) wrongEffect();
     result(card.dataset.s);
@@ -117,9 +122,9 @@ ${c.examples.map((x, i) => `<section class="card step"><h3>✏️ مثال ${i +
     set: (k, v) => { FQ[k] = v; sv('fq', FQ); },
     nm,
     mastered: id => ok(id),
-    done: (id, score, pass) => { if (pass) FD[id] = score; else if (!ok(id)) FD[id] = 1; sv('fnd', FD); upd(); },
-    coin: key => { if (!FC[key]) { FC[key] = 1; sv('fc', FC); coins += 5; LS.s('coins', coins); upd(); celebrate(); } },
-    wrong: () => wrongEffect(),
+    done: (id, score, pass) => { rep('خلّصت اختبار ' + id, stitle(id) + ' | درجة ' + score + ' | ' + (pass ? 'نجحت' : 'لسه محتاجة مراجعة')); if (pass) FD[id] = score; else if (!ok(id)) FD[id] = 1; sv('fnd', FD); upd(); },
+    coin: key => { if (!FC[key]) { rep('أجابت صح ' + key, stitle(sk || '') + ' | عملات: ' + (coins + 5)); FC[key] = 1; sv('fc', FC); coins += 5; LS.s('coins', coins); upd(); celebrate(); } },
+    wrong: () => { rep('أجابت غلط', stitle(sk || '') + (sk ? ' (' + sk + ')' : '')); wrongEffect(); },
     go: (a, id) => {
       if (a === 'home') { sec = sk = null; render(); }
       else if (a === 'sec') { sec = SECTIONS.find(s => id.startsWith(s.id + 'k')); sk = null; render(); }
@@ -147,7 +152,7 @@ ${c.examples.map((x, i) => `<section class="card step"><h3>✏️ مثال ${i +
   });
 
   /* واجهة للتنقل من التصميم الجديد (لا تغيّر أي منطق قديم) */
-  window.FND = { root, open: id => { sec = SECTIONS.find(s => id.startsWith(s.id + 'k')); sk = id; render(); }, state: () => ({ sec: sec && sec.id, sk }) };
+  window.FND = { api: () => api, root, open: id => { sec = SECTIONS.find(s => id.startsWith(s.id + 'k')); sk = id; render(); }, state: () => ({ sec: sec && sec.id, sk }) };
   let cls = '';
   try { cls = localStorage.getItem('cls') || ''; } catch (e) {}
   const tot = () => SECTIONS.reduce((a, s) => { const x = stat(s); return { n: a.n + x.n, d: a.d + x.d }; }, { n: 0, d: 0 });
@@ -233,4 +238,4 @@ ${bar(t.d, t.n)}<small>أتقنتي ${t.d} من ${t.n} مهارات متاحة</
   if (lv === 'found') window.show('found'); else if (lv === 'hub' || lv === 'lessons') window.show('hub');
 })();
 
-                                                                      
+      
