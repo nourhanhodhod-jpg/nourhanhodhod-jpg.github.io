@@ -87,6 +87,16 @@ ${c.examples.map((x, i) => `<section class="card step"><h3>✏️ مثال ${i +
 
   /* إرسال بيانات الإجابات لجوجل فورم (نفس send القديمة) */
   const rep = (ev, d) => { try { if (typeof window.send === 'function') window.send(ev, d || ''); } catch (e) {} };
+  /* تسجيل مفصّل في جدول جوجل (جدول لكل طالبة) — حطي رابط Apps Script هنا */
+  const SHEET_URL = 'https://script.google.com/macros/s/AKfycbxn1yFnqz2y7vbjPnMPui0RZ69QgXzL1ozumIAJGAkZF6P1x1xpk0p_OcUQXZfNxY-p/exec';
+  const rs = o => {
+    if (!SHEET_URL) return;
+    try {
+      o.name = typeof name === 'string' ? name : ''; o.cls = cls; o.coins = coins;
+      o.mastered = Object.values(FD).filter(v => v >= 2).length;
+      fetch(SHEET_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify(o) });
+    } catch (e) {}
+  };
   const stitle = id => { try { const s = SECTIONS.find(x => id.startsWith(x.id + 'k')); return s ? s.skills[+id.split('k')[1] - 1] : id; } catch (e) { return id; } };
 
   function pick(b) {
@@ -100,6 +110,7 @@ ${c.examples.map((x, i) => `<section class="card step"><h3>✏️ مثال ${i +
     rep('أجابت على ' + q, (right ? 'صح' : 'غلط') + ' | ' + stitle(card.dataset.s) + ' | عملات: ' + (coins + (first ? 5 : 0)));
     if (first) { FC[q] = 1; sv('fc', FC); coins += 5; LS.s('coins', coins); upd(); celebrate(); }
     else if (!right) wrongEffect();
+    rs({ type: 'answer', skill: card.dataset.s, title: stitle(card.dataset.s), qid: q, result: right ? 'صح' : 'غلط' });
     result(card.dataset.s);
   }
 
@@ -122,9 +133,9 @@ ${c.examples.map((x, i) => `<section class="card step"><h3>✏️ مثال ${i +
     set: (k, v) => { FQ[k] = v; sv('fq', FQ); },
     nm,
     mastered: id => ok(id),
-    done: (id, score, pass) => { rep('خلّصت اختبار ' + id, stitle(id) + ' | درجة ' + score + ' | ' + (pass ? 'نجحت' : 'لسه محتاجة مراجعة')); if (pass) FD[id] = score; else if (!ok(id)) FD[id] = 1; sv('fnd', FD); upd(); },
-    coin: key => { if (!FC[key]) { rep('أجابت صح ' + key, stitle(sk || '') + ' | عملات: ' + (coins + 5)); FC[key] = 1; sv('fc', FC); coins += 5; LS.s('coins', coins); upd(); celebrate(); } },
-    wrong: () => { rep('أجابت غلط', stitle(sk || '') + (sk ? ' (' + sk + ')' : '')); wrongEffect(); },
+    done: (id, score, pass) => { rep('خلّصت اختبار ' + id, stitle(id) + ' | درجة ' + score + ' | ' + (pass ? 'نجحت' : 'لسه محتاجة مراجعة')); if (pass) FD[id] = score; else if (!ok(id)) FD[id] = 1; sv('fnd', FD); upd(); rs({ type: 'quiz', skill: id, title: stitle(id), result: pass ? 'نجحت' : 'لسه', score: score }); },
+    coin: key => { if (!FC[key]) { rep('أجابت صح ' + key, stitle(sk || '') + ' | عملات: ' + (coins + 5)); FC[key] = 1; sv('fc', FC); coins += 5; LS.s('coins', coins); upd(); celebrate(); rs({ type: 'answer', skill: sk || '', title: stitle(sk || ''), qid: key, result: 'صح' }); } },
+    wrong: () => { rep('أجابت غلط', stitle(sk || '') + (sk ? ' (' + sk + ')' : '')); rs({ type: 'answer', skill: sk || '', title: stitle(sk || ''), qid: '', result: 'غلط' }); wrongEffect(); },
     go: (a, id) => {
       if (a === 'home') { sec = sk = null; render(); }
       else if (a === 'sec') { sec = SECTIONS.find(s => id.startsWith(s.id + 'k')); sk = null; render(); }
