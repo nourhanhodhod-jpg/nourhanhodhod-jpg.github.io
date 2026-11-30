@@ -4,7 +4,9 @@
    أدوات: subst (جرّبي قيم المتغير) و vc (متغير ولا ثابت؟). */
 (function () {
   const { dig, fmt } = FR, AR = '٠١٢٣٤٥٦٧٨٩';
-  const F = s => AL.F(String(s).replace(/(\d)\.(\d)/g, '$1،$2'));
+  /* الإشارة − في أول مقدار فيه حروف عربية: نثبّتها على يمين الحد (علامة اتجاه RLM) عشان تتقرا صح من اليمين */
+  const lead = e => /[سصع]/.test(e) ? e.replace(/^(\s*)([-−])/, '$1\u200F$2') : e;
+  const F = s => AL.F(lead(String(s)).replace(/(\d)\.(\d)/g, '$1،$2'));
   const digs = s => String(s).replace(/[٠-٩]/g, d => AR.indexOf(d));
 
   /* ---------- حاسبة صغيرة للتعبيرات (س ص ع) ---------- */
@@ -100,9 +102,9 @@ table.t2{width:100%;border-collapse:collapse;margin:8px 0}table.t2 th,table.t2 t
 
   /* الفاصلة العشرية العربية: أي 2.5 بين {{ }} بتتعرض ٢،٥ */
   const SKIPK = { a: 1, v: 1, c: 1, type: 1, id: 1, form: 1, topic: 1, lv: 1, wa: 1 };
-  const dcs = s => s.replace(/\{\{(.+?)\}\}/g, (m, e) => '{{' + e.replace(/(\d)\.(\d)/g, '$1،$2') + '}}');
+  const dcs = s => s.replace(/\{\{(.+?)\}\}/g, (m, e) => '{{' + lead(e).replace(/(\d)\.(\d)/g, '$1،$2') + '}}');
   const walk = (o, k) => typeof o === 'string' ? (SKIPK[k] ? o : k === 'items' ? o.replace(/(\d)\.(\d)/g, '$1،$2') : dcs(o)) : Array.isArray(o) ? o.map(x => walk(x, k)) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([kk, v]) => [kk, walk(v, kk)])) : o;
   const deep = o => AL.deep(walk(o));
   window.VS = { deep, F, ev, same, subst, vc, vstr, parseV, pv };
 })();
-      
+                            
