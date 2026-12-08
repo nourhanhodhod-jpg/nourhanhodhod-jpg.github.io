@@ -4,7 +4,7 @@
   const AR = '٠١٢٣٤٥٦٧٨٩', dig = s => String(s).replace(/[0-9]/g, d => AR[d]);
   const fr = (n, d) => `<span class="fr"><span class="fn">${n}</span><span class="fd">${d}</span></span>`;
   const fx = e => e.replace(/\*/g, '×').replace(/-/g, '−').replace(/(\d+)~([\d▢]+)\/([\d▢]+)/g, (m, w, n, d) => `<b class="mx">${w}</b>${fr(n, d)}`).replace(/([\d▢]+)\/([\d▢]+)/g, (m, n, d) => fr(n, d));
-  const fmt = s => dig(String(s).replace(/\{\{(.+?)\}\}/g, (m, e) => `<bdi class="ex" dir="ltr">${fx(e)}</bdi>`));
+const fmt = s => { const T = []; let o = String(s).replace(/<\/?[a-zA-Z][^>]*>/g, t => { T.push(t); return '\u0001' + 'x'.repeat(T.length) + '\u0001'; }); o = dig(o.replace(/\{\{(.+?)\}\}/g, (m, e) => '<bdi class="ex" dir="ltr">' + fx(e).replace(/([-\u2212]?)([\u0660-\u0669]+)/g, '\u200E$1$2') + '</bdi>')); return o.replace(/\u0001(x+)\u0001/g, (m, q) => T[q.length - 1]); };
   const nn = s => String(s).replace(/[٠-٩]/g, d => AR.indexOf(d)).replace(/\D/g, '');
   const gcd = (a, b) => b ? gcd(b, a % b) : a;
   const shuf = (n, id) => {
