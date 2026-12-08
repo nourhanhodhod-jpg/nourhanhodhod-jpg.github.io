@@ -127,3 +127,4 @@ const fmt = s => { const T = []; let o = String(s).replace(/<\/?[a-zA-Z][^>]*>/g
   document.head.appendChild(css);
   window.FR = { dig, fmt, fr, pie, bars, fig, gcd, qcard, TY };
 })();
+document.head.insertAdjacentHTML('beforeend',`<style>.qh{display:block;width:fit-content;max-width:100%;margin:0 0 6px auto;position:relative;background:#fff;border:1.5px solid var(--p);border-radius:10px;padding:1px 13px 1px 24px;color:var(--deep);font-weight:800;font-size:.9rem;line-height:1.6}.qh::after{content:'🎀';position:absolute;top:-12px;left:-13px;font-size:1.25rem;line-height:1;z-index:2}</style>`);
