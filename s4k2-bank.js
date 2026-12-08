@@ -307,4 +307,17 @@
   ];
 
   /* كل زوج مرتب في أي نص لازم يكون معزول LTR */
-  const wrapPairs = t => S
+ const wrapPairs = t => String(t).split(/(\{\{[\s\S]*?\}\})/).map((p, i) => i % 2 ? p : p.replace(/(?<!\{)(\(\s*[−-]?\s*[٠-٩0-9سص]+\s*،\s*[−-]?\s*[٠-٩0-9سص]+\s*\))/g, '{{$1}}')).join('');
+  const fixQ = q => {
+    ['t', 'h', 'w'].forEach(k => { if (typeof q[k] === 'string') q[k] = wrapPairs(q[k]); });
+    if (Array.isArray(q.o)) q.o = q.o.map(o => (typeof o === 'string' ? wrapPairs(o) : o));
+    return q;
+  };
+  examples.forEach(e => { if (Array.isArray(e.steps)) e.steps = e.steps.map(wrapPairs); if (e.t) e.t = wrapPairs(e.t); if (e.tip) e.tip = wrapPairs(e.tip); });
+  [practice, quiz, mini].forEach(a => a.forEach(fixQ));
+
+  [1, 1, 1, 1, 2, 2, 2, 2, 2, 1].forEach((m, i) => { if (quiz[i]) quiz[i].mk = m; });
+
+  window.S42 = { examples: examples, practice: practice, quiz: quiz, mini: mini };
+  if (typeof module !== 'undefined' && module.exports) module.exports = window.S42;
+})();
