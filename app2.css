@@ -124,4 +124,16 @@
 #found .crumb{display:none}
 
 /*END*/
+/* === ألوان وردي من عينة الكارت + عناوين بيضا بحدود === */
+:root{--bg:#fff;--ink:#111;--mute:#4a3a42;--pink:#FFB3D1;--p:#FD94BD;--s:#FFE2EE;--a:#FD94BD;--deep:#111;--plum:#111;--btn:#FD94BD}
+body{background:linear-gradient(#f0f0f0 1px,transparent 1px),linear-gradient(90deg,#f0f0f0 1px,transparent 1px),#fff;background-size:24px 24px;background-attachment:scroll}
+.card,.card.pink{background:#FFB3D1}
+.hero2{background:linear-gradient(135deg,#FFF3F8 0%,#FFE2EE 100%)}
+#splash{background:#FFE2EE}
+.btn{background:#FD94BD;color:#111;box-shadow:0 6px 16px rgba(253,148,189,.45)}
+.bar{background:#FFE2EE}.bar i{background:#FD94BD}
+.hero2 .nameslot .card{background:#FFB3D1}
+.mode button.on{background:#FD94BD!important;color:#111!important;border-color:#111!important}
+h1,h2,h3,.card h1,.card h2,.card h3,.hero2 h1{color:#fff!important;-webkit-text-stroke:1.5px #111;paint-order:stroke fill}
+@supports not (paint-order:stroke){h1,h2,h3,.card h1,.card h2,.card h3,.hero2 h1{-webkit-text-stroke:0;text-shadow:-1px -1px 0 #111,1px -1px 0 #111,-1px 1px 0 #111,1px 1px 0 #111}}
       
