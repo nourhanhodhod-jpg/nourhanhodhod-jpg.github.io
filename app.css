@@ -9,7 +9,7 @@
   --r-lg:30px;--r-md:20px;--r-sm:14px;
   --sh1:0 2px 8px rgba(120,60,110,.10);--sh2:0 10px 28px rgba(120,60,110,.15);--sh3:0 24px 60px rgba(120,60,110,.25);
   --ease:cubic-bezier(.22,.8,.26,1);--t1:.18s;--t2:.35s;--t3:.55s;
-  --font:-apple-system,BlinkMacSystemFont,'SF Arabic','Cairo','Segoe UI',Tahoma,sans-serif;
+  --font:'Marhey','Segoe UI',Tahoma,sans-serif;
   --navw:244px;
 }
 *{-webkit-tap-highlight-color:transparent}
