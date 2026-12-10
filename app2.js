@@ -12,7 +12,7 @@ R.home = view => {
   const S = stats(), n = nameV(), nx = nextSkill();
   const ns = $('nameCard'); if (ns) ns.hidden = !!n;
   const hero = document.createElement('section'); hero.className = 'hero2';
-  hero.innerHTML = `<div class="mascol">${mascot('')}</div><div><div class="hi">${n ? 'أهلاً بيكي يا ' + esc(n) + ' 🎀' : 'أهلاً بيكي 🎀'}</div><h1>${n ? 'جاهزة نكمّل؟' : 'نبدأ رحلتنا مع الرياضيات'}</h1><p class="msg">${msg()}</p></div>
+  hero.innerHTML = `<div class="mascol">${mascot('')}</div><div><div class="hi">${n ? 'أهلاً بيكي يا ' + esc(n) + ' 🎀' : 'أهلاً بيكي 🎀'}</div><h1>${n ? 'جاهزة نكمّل؟' : 'نبدأ رحلتنا مع الرياضيات'}</h1></div>
   <div><div class="prog"><div class="rg" style="--v:${S.pct}"><b>${AR(S.pct)}٪</b></div><small>أتقنتي ${AR(S.c.ok)} من ${AR(S.open)} مهارة<br>${S.c.prog ? 'وفي ' + AR(S.c.prog) + ' قيد التقدم' : 'كل مهارة بتفتح اللي بعدها'}</small></div>
   ${n && nx ? `<button class="btn" data-open="${nx.id}">${S.c.prog ? 'كمّلي من حيث وقفتي' : 'ابدئي المذاكرة'} ✨</button>` : '<div class="nameslot"></div>'}</div>`;
   view.appendChild(hero);
@@ -21,9 +21,10 @@ R.home = view => {
   const cs = nx ? nx.sec : SECS()[0];
   const sc = cs ? SECS().indexOf(cs) + 1 : 1;
   const j = document.createElement('div');
-  j.innerHTML = secHead('رحلتي', 'كل الرحلة', 'journey') + '<div class="strip">' + (cs ? cs.skills.map((t, i) => { const id = cs.id + 'k' + (i + 1), st = stateOf(id); return `<button class="mini c${sc}" ${st === 'lock' ? 'disabled style="opacity:.55"' : `data-open="${id}"`}><span class="ic">${st === 'ok' ? '✅' : st === 'prog' ? '⏳' : st === 'lock' ? '🔒' : '🌷'}</span>${esc(t)}</button>`; }).join('') : '') + '</div>';
+  j.innerHTML = '<div class="acctrow"><button class="acctb" data-act="acct"><span>⚙️ إعدادات الحساب</span><span class="ch">‹</span></button></div>';
   view.appendChild(j);
   // مراجعة + عملات
+  if (!document.getElementById('duo670')) { const ds = document.createElement('style'); ds.id = 'duo670'; ds.textContent = '.tile2 h3{padding-left:52px}'; document.head.appendChild(ds); }
   const rv = reviewData();
   const d = document.createElement('div'); d.className = 'duo';
   d.innerHTML = `<button class="tile2 t-rev" data-go="review"><span class="em">🔁</span><h3>المراجعة الذكية</h3><div class="num">${AR(rv.items.length + rv.weak.length)}</div><small>${rv.items.length + rv.weak.length ? 'حاجة محتاجة مراجعة' : 'مفيش حاجة متأخرة 🎉'}</small></button>
