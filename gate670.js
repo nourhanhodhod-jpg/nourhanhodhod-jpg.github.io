@@ -169,7 +169,7 @@ html.gated #app,html.gated #splash,html.gated #home,html.gated #lessons,html.gat
       const cl = raw.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\s+/g, '').replace(/[\\\-]/g, '/');
       if (!fb || !nm || !/^\d{1,2}\/\d{1,2}$/.test(cl)) return;
       fb.firestore().collection('names').doc(norm(nm) + '--' + cl.replace(/\//g, '-'))
-        .set({ n: norm(nm), c: cl }).catch(function () {});
+        .set({ n: norm(nm), c: cl }, { merge: true }).catch(function () {});
     } catch (e) {}
   }
 
@@ -197,8 +197,18 @@ html.gated #app,html.gated #splash,html.gated #home,html.gated #lessons,html.gat
       return;
     }
     if (!list.length) {
+      const clsBox0 = g('clsIn');
+      const typed0 = clsBox0 ? clsBox0.value.trim() : '';
+      if (!typed0) {
+        if (btn) btn.disabled = false;
+        if (clsBox0) { clsBox0.style.display = ''; try { clsBox0.focus(); } catch (e) {} }
+        if (warn) warn.textContent = 'مفيش حساب بالاسم ده لوحده. اكتبي فصلك كمان وجرّبي تاني 💗';
+        return;
+      }
       if (btn) btn.disabled = false;
-      if (warn) warn.textContent = 'مفيش حساب بالاسم ده. اختاري «أول مرة» 💗';
+      if (warn) warn.textContent = '';
+      submitting = true;
+      if (typeof window.saveName === 'function') window.saveName();
       return;
     }
     const clsBox = g('clsIn');
@@ -215,12 +225,21 @@ html.gated #app,html.gated #splash,html.gated #home,html.gated #lessons,html.gat
     const pw = (g('pwIn') || {}).value || '';
     const clsBox = g('clsIn');
     const typed = clsBox ? clsBox.value.trim() : '';
-    if (inLog && !ASK_CLASS_ON_LOGIN && name && pw.length >= 6 && !typed) loginByName();
+    /* وضع الدخول: البوابة هي اللي بتدخل، مش كارت الحساب، علشان مانشوفش رسالة الفصل الحمرا */
+    if (inLog && !ASK_CLASS_ON_LOGIN && !typed) {
+      const w = g('nameWarn');
+      if (name && pw.length >= 6) loginByName();
+      else if (w) w.textContent = !name ? 'اكتبي اسمك الأول علشان نبدأ 💗' : 'الرقم السري لازم يكون 6 رموز على الأقل 💗';
+      return;
+    }
+    if (typeof window.saveName === 'function') window.saveName();
   }
 
   gate.addEventListener('click', function (e) {
     const b = e.target && e.target.closest ? e.target.closest('#nameCard .btn') : null;
-    if (b) onSubmit();
+    if (!b) return;
+    onSubmit();
+    e.stopPropagation(); /* يمنع تشغيل saveName تاني من onclick الكارت */
   }, true);
   gate.addEventListener('keydown', function (e) {
     if (e.key !== 'Enter') return;
@@ -229,12 +248,22 @@ html.gated #app,html.gated #splash,html.gated #home,html.gated #lessons,html.gat
   }, true);
 
   if (passOk()) closeGate();
+  let retriedLogin = false;
   const enterWatch = setInterval(function () {
     if (gateClosed) { clearInterval(enterWatch); return; }
-    if (submitting && localStorage.getItem('uid')) {
-      const w = g('nameWarn');
-      if (!w || !w.textContent.trim()) { setPass(localStorage.getItem('uid')); closeGate(); clearInterval(enterWatch); }
+    const w = g('nameWarn');
+    const wtxt = w ? w.textContent : '';
+    if (submitting && !retriedLogin && /فيه حساب بنفس الاسم/.test(wtxt)) {
+      retriedLogin = true;
+      if (w) w.textContent = '';
+      const log = g('mLog');
+      if (log && !log.classList.contains('on')) log.click();
+      setTimeout(function () { if (typeof window.saveName === 'function') window.saveName(); }, 60);
+      return;
+    }
+    if (submitting && localStorage.getItem('uid') && !wtxt.trim()) {
+      setPass(localStorage.getItem('uid')); closeGate(); clearInterval(enterWatch);
     }
   }, 350);
 })();
-       
+     
