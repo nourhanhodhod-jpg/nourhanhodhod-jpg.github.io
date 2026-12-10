@@ -35,19 +35,23 @@
     const tm = document.querySelector('.team'); if (tm) { const w = document.createElement('div'); w.className = 'credits'; w.appendChild(tm); view.appendChild(w); }
   };
 
-  R.journey = (view, a) => {
-    const S = stats(), nx = nextSkill();
-    const cur0 = a || (nx ? nx.sec.id : SECS()[0].id);
-    const idx = Math.max(0, SECS().findIndex(s => s.id === cur0)), sec = SECS()[idx], sc = idx + 1;
+  R.journey = view => {
     const ph = document.createElement('div'); ph.className = 'pagehead';
-    ph.innerHTML = `<h1>رحلتي في الرياضيات</h1><p>اختاري القسم وكمّلي خطوة بخطوة</p>`; view.appendChild(ph);
-    const k = document.createElement('div'); k.className = 'kpis';
-    k.innerHTML = [['أتقنتي', S.c.ok], ['قيد التقدم', S.c.prog], ['متاحة', S.c.new], ['قريباً', S.c.lock]].map(x => `<div class="kpi"><b>${AR(x[1])}</b>${x[0]}</div>`).join(''); view.appendChild(k);
-    const ch = document.createElement('div'); ch.className = 'chips'; ch.setAttribute('role', 'tablist');
-    ch.innerHTML = SECS().map((s, i) => { const on = i === idx; return `<button role="tab" aria-selected="${on}" class="chipx ${on ? 'on c' + (i + 1) : ''}" data-go="journey" data-arg="${s.id}"><span>${s.icon || ''}</span>${esc(s.title)}</button>`; }).join(''); view.appendChild(ch);
+    ph.innerHTML = '<h1>رحلتي في الرياضيات</h1><p>اختاري القسم اللي عايزة تدخليه</p>'; view.appendChild(ph);
+    if (!document.getElementById('secgridcss')) { const st = document.createElement('style'); st.id = 'secgridcss'; st.textContent = '.libgrid.secgrid{grid-template-columns:1fr 1fr}.libgrid.secgrid .mini{width:auto;padding:18px 10px}'; document.head.appendChild(st); }
+    const wrap = document.createElement('div'); wrap.className = 'libgrid secgrid';
+    wrap.innerHTML = SECS().map((s, i) => '<button class="mini c' + (i + 1) + '" data-go="sec" data-arg="' + s.id + '"><span class="ic">' + (s.icon || '') + '</span>' + esc(s.title) + '</button>').join('');
+    view.appendChild(wrap);
+  };
+
+  R.sec = (view, a) => {
+    const idx = Math.max(0, SECS().findIndex(s => s.id === a)), sec = SECS()[idx], sc = idx + 1;
+    const ph = document.createElement('div'); ph.className = 'pagehead';
+    ph.innerHTML = '<button class="sm" data-go="journey">→ كل الأقسام</button><h1>' + (sec.icon || '') + ' ' + esc(sec.title) + '</h1><p>اختاري مهارة وابدئي</p>';
+    view.appendChild(ph);
     const done = sec.skills.filter((t, i) => stateOf(sec.id + 'k' + (i + 1)) === 'ok').length, avail = sec.skills.filter((t, i) => has(sec.id + 'k' + (i + 1))).length;
     const lane = document.createElement('section'); lane.className = 'lane c' + sc;
-    lane.innerHTML = `<div class="lanehead"><div class="rg" style="--v:${avail ? Math.round(done / avail * 100) : 0}"><b>${AR(avail ? Math.round(done / avail * 100) : 0)}٪</b></div><div><h2>${sec.icon || ''} ${esc(sec.title)}</h2><small>${AR(done)} من ${AR(avail)} مهارة متاحة · ${AR(sec.skills.length)} في القسم</small></div></div>
+    lane.innerHTML = `<div class="lanehead"><div class="rg" style="--v:${avail ? Math.round(done / avail * 100) : 0}"><b>${AR(avail ? Math.round(done / avail * 100) : 0)}٪</b></div><div><h2>${sec.icon || ''} ${esc(sec.title)}</h2><small>${AR(done)} من ${AR(avail)} مهارة متاحة، وفيه ${AR(sec.skills.length)} في القسم</small></div></div>
     <ol class="path">${sec.skills.map((t, i) => { const id = sec.id + 'k' + (i + 1), st = stateOf(id); const lab = { ok: 'أتقنتيها ✓', prog: 'قيد التقدم', new: 'ابدئي دلوقتي', lock: 'قريباً' }[st]; const dot = { ok: '✓', prog: '…', new: AR(i + 1), lock: '🔒' }[st];
       return `<li class="pn ${st}"><span class="dot" aria-hidden="true">${dot}</span><button class="nodecard" ${st === 'lock' ? 'disabled' : `data-open="${id}"`}>${esc(t)}<small>${lab}</small></button></li>`; }).join('')}</ol>`;
     view.appendChild(lane);
@@ -141,10 +145,11 @@
 
   function init() {
     A.buildShell(); hook(); splash(); window.__APP = true;
-    let v = 'home';
-    try { history.replaceState({ v: 'home' }, ''); } catch (e) {}
+    let v = 'journey';
+    try { history.replaceState({ v: 'journey' }, ''); } catch (e) {}
     go(v, null, { instant: true, noPush: true });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
+
       
