@@ -53,6 +53,13 @@ html.gated #app,html.gated #splash,html.gated #home,html.gated #lessons,html.gat
   document.body.appendChild(gate);
   document.documentElement.classList.add('gated');
 
+  /* تذكرة الدخول: بتتكتب بعد تسجيل أو دخول ناجح، وبتعيش مع الصفحة (reload) مش مع الزيارة الجديدة */
+  const uidAtLoad = (function () { try { return localStorage.getItem('uid') || ''; } catch (e) { return ''; } })();
+  function setPass(u) { try { sessionStorage.setItem('gatepass', u); } catch (e) {} }
+  function passOk() {
+    try { const p = sessionStorage.getItem('gatepass'); return !!p && p === (localStorage.getItem('uid') || ''); } catch (e) { return false; }
+  }
+
   /* ---------- الكارت بتاع نور يفضل جوه البوابة ---------- */
   const slot = g('gslot');
   const card = () => g('nameCard');
@@ -91,11 +98,13 @@ html.gated #app,html.gated #splash,html.gated #home,html.gated #lessons,html.gat
 
   /* ---------- إظهار الشكل النهائي ---------- */
   function showForm() {
+    if (!g('gwait') || !g('gerr')) return;
     g('gwait').hidden = true; g('gerr').hidden = true;
     const c = card(); if (c) { c.hidden = false; c.style.display = ''; }
     syncMode();
   }
   function showError() {
+    if (!g('gwait') || !g('gerr')) return;
     g('gwait').hidden = true; g('gerr').hidden = false;
   }
   function open() {
@@ -121,9 +130,11 @@ html.gated #app,html.gated #splash,html.gated #home,html.gated #lessons,html.gat
     if (!auth || !auth.onAuthStateChanged) { showError(); return; }
     let settled = false;
     auth.onAuthStateChanged(u => {
+      if (u) {
+        try { localStorage.setItem('uid', u.uid); } catch (e) {}
+        if (AUTO_ENTER || !uidAtLoad || submitting) { setPass(u.uid); settled = true; open(); return; }
+      }
       if (settled) return; settled = true;
-      if (u && AUTO_ENTER) { open(); return; }
-      if (u) { try { localStorage.setItem('uid', u.uid); } catch (e) {} }
       showForm();
     });
     setTimeout(() => { if (!settled) { settled = true; showForm(); } }, 6000);
@@ -131,8 +142,17 @@ html.gated #app,html.gated #splash,html.gated #home,html.gated #lessons,html.gat
 
   g('gretry').onclick = () => location.reload();
 
-  /* ---------- الدخول بالاسم + الرقم السري بس ---------- */
-  const norm = s => String(s).toLowerCase().replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[\u064B-\u065F\u0670\u0640\s]/g, '').replace(/[\u0623\u0625\u0622]/g, '\u0627').replace(/\u0649/g, '\u064A').replace(/\u0629/g, '\u0647');
+  let submitting = false;
+  let gateClosed = false;
+
+  function norm(s) {
+    return String(s).toLowerCase()
+      .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+      .replace(/[\u064B-\u065F\u0670\u0640\s]/g, '')
+      .replace(/[\u0623\u0625\u0622]/g, '\u0627')
+      .replace(/\u0649/g, '\u064A')
+      .replace(/\u0629/g, '\u0647');
+  }
 
   async function classesFor(name) {
     const db = fb.firestore();
@@ -142,43 +162,79 @@ html.gated #app,html.gated #splash,html.gated #home,html.gated #lessons,html.gat
     return out;
   }
 
-  const origSave = window.saveName;
-  window.saveName = async function () {
-    const inLog = g('mLog') && g('mLog').classList.contains('on');
-    const warn = g('nameWarn');
-    if (!inLog && fb) {
+  function saveNames() {
+    try {
       const nm = g('nameIn') ? g('nameIn').value.trim() : '';
       const raw = g('clsIn') ? g('clsIn').value.trim() : '';
       const cl = raw.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\s+/g, '').replace(/[\\\-]/g, '/');
-      if (nm && /^\d{1,2}\/\d{1,2}$/.test(cl)) {
-        try { fb.firestore().collection('names').doc(norm(nm) + '--' + cl.replace(/\//g, '-')).set({ n: norm(nm), c: cl }); } catch (e) {}
-      }
-    }
+      if (!fb || !nm || !/^\d{1,2}\/\d{1,2}$/.test(cl)) return;
+      fb.firestore().collection('names').doc(norm(nm) + '--' + cl.replace(/\//g, '-'))
+        .set({ n: norm(nm), c: cl }).catch(function () {});
+    } catch (e) {}
+  }
+
+  function closeGate() {
+    if (gateClosed) return;
+    gateClosed = true;
+    try { saveNames(); } catch (e) {}
+    open();
+  }
+
+  async function loginByName() {
     const name = (g('nameIn') || {}).value ? g('nameIn').value.trim() : '';
-    const pw = (g('pwIn') || {}).value || '';
-    const clsBox = g('clsIn');
-    const typedCls = clsBox ? clsBox.value.trim() : '';
-    if (!inLog || ASK_CLASS_ON_LOGIN || typedCls || !name || pw.length < 6) return origSave.apply(this, arguments);
-    const btn = card().querySelector('.btn');
-    warn.textContent = ''; btn.disabled = true;
+    const btn = card() && card().querySelector('.btn');
+    const warn = g('nameWarn');
+    if (btn) btn.disabled = true;
+    if (warn) warn.textContent = '';
     let list;
     try {
       list = await classesFor(name);
     } catch (e) {
-      btn.disabled = false;
-      warn.textContent = e && e.code === 'permission-denied'
+      if (btn) btn.disabled = false;
+      if (warn) warn.textContent = e && e.code === 'permission-denied'
         ? 'مش قادرين نوصل لبيانات الحسابات دلوقتي. كلّمي مسّ نور 💗'
         : 'النت ضعيف.. جرّبي تاني 💗';
       return;
     }
-    if (!list.length) { btn.disabled = false; warn.textContent = 'مفيش حساب بالاسم ده. اختاري «أول مرة» 💗'; return; }
-    for (let i = 0; i < list.length; i++) {
-      if (clsBox) clsBox.value = list[i];
-      warn.textContent = '';
-      await origSave.apply(this, arguments);
-      if (g('nameWarn') && /مش مظبوطين/.test(g('nameWarn').textContent) && i < list.length - 1) continue;
+    if (!list.length) {
+      if (btn) btn.disabled = false;
+      if (warn) warn.textContent = 'مفيش حساب بالاسم ده. اختاري «أول مرة» 💗';
       return;
     }
-  };
+    const clsBox = g('clsIn');
+    if (clsBox) clsBox.value = list[0];
+    if (btn) btn.disabled = false;
+    submitting = true;
+    if (typeof window.saveName === 'function') window.saveName();
+  }
+
+  function onSubmit() {
+    submitting = true;
+    const inLog = g('mLog') && g('mLog').classList.contains('on');
+    const name = (g('nameIn') || {}).value ? g('nameIn').value.trim() : '';
+    const pw = (g('pwIn') || {}).value || '';
+    const clsBox = g('clsIn');
+    const typed = clsBox ? clsBox.value.trim() : '';
+    if (inLog && !ASK_CLASS_ON_LOGIN && name && pw.length >= 6 && !typed) loginByName();
+  }
+
+  gate.addEventListener('click', function (e) {
+    const b = e.target && e.target.closest ? e.target.closest('#nameCard .btn') : null;
+    if (b) onSubmit();
+  }, true);
+  gate.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    const t = e.target;
+    if (t && (t.id === 'nameIn' || t.id === 'pwIn')) onSubmit();
+  }, true);
+
+  if (passOk()) closeGate();
+  const enterWatch = setInterval(function () {
+    if (gateClosed) { clearInterval(enterWatch); return; }
+    if (submitting && localStorage.getItem('uid')) {
+      const w = g('nameWarn');
+      if (!w || !w.textContent.trim()) { setPass(localStorage.getItem('uid')); closeGate(); clearInterval(enterWatch); }
+    }
+  }, 350);
 })();
-    
+       
