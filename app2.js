@@ -35,12 +35,36 @@
     const tm = document.querySelector('.team'); if (tm) { const w = document.createElement('div'); w.className = 'credits'; w.appendChild(tm); view.appendChild(w); }
   };
 
+  const jrProg = s => { const done = s.skills.filter((t, i) => stateOf(s.id + 'k' + (i + 1)) === 'ok').length; const av = s.skills.filter((t, i) => has(s.id + 'k' + (i + 1))).length || s.skills.length; return { done: done, av: av }; };
+
   R.journey = view => {
-    const ph = document.createElement('div'); ph.className = 'pagehead';
-    ph.innerHTML = '<h1>رحلتي في الرياضيات</h1><p>اختاري القسم اللي عايزة تدخليه</p>'; view.appendChild(ph);
-    if (!document.getElementById('secgridcss')) { const st = document.createElement('style'); st.id = 'secgridcss'; st.textContent = '.libgrid.secgrid{grid-template-columns:1fr 1fr}.libgrid.secgrid .mini{width:auto;padding:18px 10px}'; document.head.appendChild(st); }
-    const wrap = document.createElement('div'); wrap.className = 'libgrid secgrid';
-    wrap.innerHTML = SECS().map((s, i) => '<button class="mini c' + (i + 1) + '" data-go="sec" data-arg="' + s.id + '"><span class="ic">' + (s.icon || '') + '</span>' + esc(s.title) + '</button>').join('');
+    if (!document.getElementById('jrcss')) {
+      const st = document.createElement('style'); st.id = 'jrcss';
+      st.textContent = [
+        '.jrwrap{position:relative;margin:4px 0 10px;padding:6px 0}',
+        '.jrph{margin-bottom:20px}',
+        '.jr-c .stk{position:relative;display:flex;align-items:center;gap:12px;width:100%;border:none;font:inherit;text-align:right;cursor:pointer;border-radius:24px;padding:14px 14px 14px 16px;margin-bottom:14px;box-shadow:var(--sh2);transform:rotate(-1.4deg);transition:transform .18s ease}',
+        '.jr-c .stk:nth-child(even){transform:rotate(1.4deg)}',
+        '.jr-c .stk:active{transform:scale(.97) rotate(0)}',
+        '.jr-c .num{font-size:2.5rem;font-weight:800;line-height:1;opacity:.55;min-width:44px;text-align:center}',
+        '.jr-c .stx{flex:1;min-width:0}',
+        '.jr-c .stx b{display:block;font-size:1rem;font-weight:800;line-height:1.4}',
+        '.jr-c .stx small{display:block;font-size:.76rem;font-weight:800;opacity:.85;margin-top:2px}',
+        '.jr-c .pips{display:flex;gap:4px;margin-top:7px;flex-wrap:wrap}',
+        '.jr-c .pips i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.65);box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.06)}',
+        '.jr-c .pips i.on{background:rgba(255,255,255,1);box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.12)}',
+        '.jr-c .stk .jric{font-size:1.6rem}'
+      ].join('');
+      document.head.appendChild(st);
+    }
+    const ph = document.createElement('div'); ph.className = 'pagehead jrph';
+    ph.innerHTML = '<h1>رحلتي في الرياضيات</h1>';
+    view.appendChild(ph);
+    const wrap = document.createElement('div'); wrap.className = 'jrwrap jr-c';
+    wrap.innerHTML = SECS().map(function (s, i) {
+      const p = jrProg(s), pips = s.skills.map(function (t, k) { return '<i class="' + (stateOf(s.id + 'k' + (k + 1)) === 'ok' ? 'on' : '') + '"></i>'; }).join('');
+      return '<button class="stk c' + (i + 1) + '" data-go="sec" data-arg="' + s.id + '"><span class="num">' + AR(i + 1) + '</span><span class="stx"><b>' + esc(s.title) + '</b><small>' + AR(p.done) + ' من ' + AR(p.av) + ' مهارة · ' + AR(s.skills.length) + ' في القسم</small><span class="pips">' + pips + '</span></span><span class="jric">' + (s.icon || '') + '</span></button>';
+    }).join('');
     view.appendChild(wrap);
   };
 
@@ -152,4 +176,4 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 
-      
+                                                                                                                                                                                                                                             
