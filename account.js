@@ -34,6 +34,7 @@ const FIREBASE_CONFIG = {
 
   const norm = s => String(s).toLowerCase().replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[\u064B-\u065F\u0670\u0640\s]/g, '').replace(/[\u0623\u0625\u0622]/g, '\u0627').replace(/\u0649/g, '\u064A').replace(/\u0629/g, '\u0647');
   async function emailOf(name, cls) {
+    try { const d = await db.collection('names').doc(norm(name) + '--' + cls.replace(/\//g, '-')).get(); if (d.exists && d.data().e) return d.data().e; } catch (e) {}
     const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(norm(name) + '|' + cls));
     return 'u' + Array.from(new Uint8Array(h)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 40) + '@mathsite.app';
   }
@@ -130,4 +131,5 @@ const FIREBASE_CONFIG = {
     });
   })();
 })();
-       
+
+                                         
