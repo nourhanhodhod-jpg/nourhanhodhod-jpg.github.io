@@ -15,12 +15,12 @@
   function mover(c, a0, b0) {
     const o = { min: -10, max: 10, step: 40, every: 2 }; let a = a0, b = b0;
     const m = document.createElement('div'); m.className = 'mv';
-    m.innerHTML = `<b>🚶‍♀️ جرّبي بنفسك على خط الأعداد</b><div class="mvr">${['a', 'b'].map(k => `<div class="stp"><button data-k="${k}" data-d="-1" aria-label="نقص">−</button><b id="v${k}"></b><button data-k="${k}" data-d="1" aria-label="زيادة">+</button></div>`).join('')}</div><div class="mvl"></div><button class="btn" data-go>انطلقي 🚶‍♀️</button><p class="mvt" aria-live="polite"></p>`;
+    m.innerHTML = `<b>🚶‍♀️ جرّبي بنفسك على خط الأعداد</b><div class="mvr">${['a', 'b'].map(k => `<div class="stp"><button data-k="${k}" data-d="-1" aria-label="نقص">−</button><b id="v${k}"></b><button data-k="${k}" data-d="1" aria-label="زيادة">+</button></div>`).join('')}</div><div class="mvl"></div><button class="btn" data-run>انطلقي 🚶‍♀️</button><p class="mvt" aria-live="polite"></p>`;
     c.appendChild(m);
     const L = m.querySelector('.mvl'), T = m.querySelector('.mvt');
     const draw = () => { m.querySelector('#va').textContent = sgn(a); m.querySelector('#vb').textContent = sgn(b); L.innerHTML = nl({ ...o, dot: a }); T.innerHTML = fmt(`المسألة: {{(${a < 0 ? a : '+' + a}) + (${b < 0 ? b : '+' + b})}} . اضبطي العددين بالأزرار ثم اضغطي «انطلقي».`); };
     m.querySelectorAll('.stp button').forEach(x => x.onclick = () => { const k = x.dataset.k, d = +x.dataset.d; if (k === 'a') a = Math.max(-5, Math.min(5, a + d)); else b = Math.max(-5, Math.min(5, b + d)); draw(); });
-    m.querySelector('[data-go]').onclick = () => {
+    m.querySelector('[data-run]').onclick = () => {
       L.innerHTML = nl({ ...o, dot: a, arc: b ? { from: a, to: a + b } : null });
       const g = L.querySelector('.dg'); requestAnimationFrame(() => requestAnimationFrame(() => { g.style.transform = `translateX(${X(o, a + b)}px)`; }));
       T.innerHTML = fmt(b === 0 ? `الجمع على صفر مبيحرّكش: الناتج {{${a}}}.` : `نبدأ من {{${a}}} ونتحرك ${Math.abs(b)} خطوات ${b > 0 ? 'لليمين ➡️ (عدد موجب)' : 'لليسار ⬅️ (عدد سالب)'} فنوصل لـ {{${a + b}}}.`);
